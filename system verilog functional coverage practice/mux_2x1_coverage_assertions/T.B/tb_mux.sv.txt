@@ -1,0 +1,45 @@
+module tb;
+  
+  reg in1, in2, sel;
+  wire out;
+  
+  mux2_1 dut (in1, in2, sel, out);
+  
+  covergroup cvr_mux;
+    
+    option.per_instance = 1;
+    
+    coverpoint in1;
+    
+    coverpoint in2; 
+    
+    coverpoint sel;
+    
+    coverpoint out;
+    
+  endgroup
+  
+  cvr_mux ci = new();
+  
+  initial begin 
+    for(int i = 0; i < 10; i++)
+      begin
+        in1 = $urandom();
+        in2 = $urandom();
+        sel = $urandom();
+        ci.sample(); 
+        #10;
+      end
+    
+  end
+  
+  property mux_correct;
+  @(posedge sel or posedge in1 or posedge in2)
+    out == (sel ? in2 : in1);
+endproperty
+
+A1:assert property (mux_correct)
+  else $error("MUX output mismatch");
+  
+  
+endmodule
